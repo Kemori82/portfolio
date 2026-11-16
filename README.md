@@ -231,6 +231,14 @@ Dragging follows the pointer exactly, snaps to a neighbouring edge only when clo
 - Section panel → "Pin while scrolling": the section holds on screen for the set scroll length so its items' scroll animations play in order.
 - Item properties → "Style": opacity, rotate, corners, blur, shadow, blend.
 
-## Home page
+## Pages and the editor
 
-The home page is built in code (public/landing.js, landing.css, motion.js) from saved content only. It scrolls normally: hero, Work (projects), Story (if a Home card titled "About" has blocks), Proportion (a pinned golden-spiral construction), Contact. The WebGL aurora sky (night-sky.js) sits fixed behind every section. Motion uses GSAP 3.13, ScrollTrigger, SplitText and Lenis (public/vendor). In the editor, clicking Work, Story or Contact on the Home canvas selects the matching card.
+Pages are stacks of sections. The section types are hero, text, cards, projects, story, golden spiral, picture, list, video, button, contact, and spacer. They are defined once in `public/builder-schema.js`, which drives the editor's forms, the server's validation (`cleanBuilder`), and the defaults. Each page stores its sections in `page.builder`.
+
+- **Home:** until Home is saved from the new editor, it shows a default built from the existing content (`defaultHomeBuilder`).
+- **Old pages:** pages with the old layout keep working as they are. The editor offers to convert them (`convertClassic`); the old content stays saved alongside the sections.
+- **Editor:** `/admin` (`studio.html`, `studio.js`, `studio.css`). The canvas is the real site in an iframe (`?editor-preview=1&studio=1`), with `studio-canvas.js` adding click-to-select, typing on the page, and the section and item toolbars. Preview hands the canvas to the live page code, so scroll animations and the pinned spiral run as they do on the site.
+- **Classic editor:** still at `/admin/classic`.
+- **Rendering:** `builder-page.js` draws sections; `motion.js` handles GSAP, ScrollTrigger, SplitText, and Lenis; `night-sky.js` draws the aurora.
+- **Tests:** `builder.test.mjs` covers the schema, validation, conversion, and a server round trip.
+
