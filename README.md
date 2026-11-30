@@ -242,3 +242,7 @@ Pages are stacks of sections. The section types are hero, text, cards, projects,
 - **Rendering:** `builder-page.js` draws sections; `motion.js` handles GSAP, ScrollTrigger, SplitText, and Lenis; `night-sky.js` draws the aurora.
 - **Tests:** `builder.test.mjs` covers the schema, validation, conversion, and a server round trip.
 
+
+## Documents (PDFs)
+
+Put a PDF in this repository's `files/` folder (on GitHub: open `files`, then Add file → Upload files) and commit it. After Cloudflare redeploys, `files/report.pdf` is readable at `https://ethankreuzer.com/report` and `https://ethankreuzer.com/report.pdf`. Cloudflare serves these files directly, so they do not count toward the Worker's size limit (each file can be up to 25 MB). Use lowercase letters, numbers, and hyphens in the file name. Pages made in the editor take priority over a PDF with the same name.

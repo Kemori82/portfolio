@@ -15,5 +15,9 @@
       "database_name": "ethan-portfolio-content",
       "database_id": "75416a9d-6159-4ab1-a460-cc69d24965e3"
     }
-  ]
+  ],
+  "assets": {
+    "directory": "./files",
+    "binding": "FILES"
+  }
 }
