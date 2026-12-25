@@ -477,6 +477,8 @@ const KEEP_VERSIONS=40;
 const FOREVER='public, max-age=31536000, immutable';
 const HEADERS={'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'SAMEORIGIN','Permissions-Policy':'camera=(), microphone=(), geolocation=()',
  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com https://w.soundcloud.com; frame-ancestors 'self'; base-uri 'none'; form-action 'self'"};
+// Cloudflare adds its visitor counter to every page. It may run on the public pages, and not in the editor.
+const PUBLIC={'Content-Security-Policy':HEADERS['Content-Security-Policy'].replace("script-src 'self'","$& https://static.cloudflareinsights.com")};
 
 const encoder=new TextEncoder();
 const send=(body,status=200,headers={})=>new Response(body,{status,headers:{...HEADERS,'Cache-Control':'no-store',...headers}});
@@ -621,7 +623,7 @@ export default {async fetch(request,env){
   if(request.method!=='GET'&&request.method!=='HEAD')stop('Method not allowed.',405);
   const head=request.method==='HEAD',file=/^\/api\/(?:media|av|files)\/([a-f0-9-]{36})$/.exec(path);if(file)return await serveFile(file[1],request,env,url);
   const slug=path==='/'?'':/^\/p\/([a-z0-9-]+)$/.exec(path)?.[1];
-  if(slug!==undefined){const html=await page(slug,env);return send(head?null:html,200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});}
+  if(slug!==undefined){const html=await page(slug,env);return send(head?null:html,200,{...PUBLIC,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});}
   // /<name> shows files/<name>.pdf from the repository. Cloudflare serves /<name>.pdf and /vendor/ itself before the Worker runs.
   if(env.FILES&&/^\/[\w-]+(\.pdf)?$/i.test(path)){const found=await env.FILES.fetch(new URL(path.replace(/(\.pdf)?$/i,'.pdf'),url),{method:request.method});if(found.ok)return found;}
   const asset=ASSETS[path==='/admin'||path==='/admin/classic'?'/editor.html':path];if(!asset)stop('Not found.',404);
