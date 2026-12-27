@@ -3,3 +3,6 @@
   X-Content-Type-Options: nosniff
 /docs/*
   X-Content-Type-Options: nosniff
+/magnum-tiny/try/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net https://k3mori.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'self'
+  X-Content-Type-Options: nosniff

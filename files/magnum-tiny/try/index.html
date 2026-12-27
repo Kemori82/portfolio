@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="model-base" content="https://k3mori.com/magnum-tiny/model/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sable · Magnum Tiny · AI-writing detector</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f5f7; --surface: #ffffff; --surface-2: #fbfbfd; --fill: rgba(120,120,128,.12);
+    --text: #1d1d1f; --text-2: #6e6e73; --text-3: #86868b; --sep: rgba(60,60,67,.16);
+    --accent: #0071e3; --accent-tint: rgba(0,113,227,.10); --accent-text: #0066cc; --red-text: #d70015;
+    --band-red: 255,59,48; --band-orange: 255,149,0; --band-green: 52,199,89;
+    --band-red-text: #d70015; --band-orange-text: #b25e00; --band-green-text: #248a3d;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1e; --surface: #2c2c2e; --surface-2: #323234; --fill: rgba(120,120,128,.24);
+      --text: #f5f5f7; --text-2: #a1a1a6; --text-3: #8d8d93; --sep: rgba(84,84,88,.55);
+      --accent: #0a84ff; --accent-tint: rgba(10,132,255,.18); --accent-text: #4aa3ff; --red-text: #ff6961;
+      --band-red: 255,69,58; --band-orange: 255,159,10; --band-green: 48,209,88;
+      --band-red-text: #ff6961; --band-orange-text: #ffb340; --band-green-text: #30d158;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.47 -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 24px 64px; }
+  header { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+  .brand img { width: 24px; height: 24px; }
+  .load { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2);
+    font-variant-numeric: tabular-nums; }
+  .load .track { width: 90px; height: 4px; border-radius: 2px; background: var(--fill); overflow: hidden; }
+  .load .track i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .3s var(--ease); }
+  .load.done .track { display: none; }
+  .card { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 20px 22px; margin: 0 0 16px; }
+  textarea { width: 100%; min-height: 260px; resize: vertical; font: inherit; line-height: 1.55; color: var(--text);
+    background: var(--surface-2); border: .5px solid var(--sep); border-radius: 10px; padding: 10px 12px; outline: none; }
+  textarea:focus-visible, button:focus-visible, .seg label:focus-within, .drop:focus-within {
+    border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-tint); outline: none; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+  .bar .grow { flex: 1; }
+  .seg { display: inline-flex; padding: 2px; background: var(--fill); border-radius: 9px; gap: 2px; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 7px; cursor: pointer;
+    transition: background .2s var(--ease), box-shadow .2s var(--ease); }
+  .seg input:checked + label { background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+  .drop { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--accent-text);
+    cursor: pointer; padding: 6px 8px; border-radius: 8px; max-width: 220px; }
+  .drop span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drop input { display: none; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: 500 15px/1 inherit; font-family: inherit; height: 38px;
+    padding: 0 20px; border-radius: 10px; border: 0; cursor: pointer; background: var(--accent); color: #fff;
+    transition: transform .25s var(--ease), opacity .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn[disabled] { opacity: .6; cursor: default; }
+  .spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+    animation: spin .8s linear infinite; display: none; }
+  .busy .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error { color: var(--red-text); font-size: 14px; margin: 0 0 16px; }
+
+  .result { display: grid; grid-template-columns: 180px 1fr; gap: 28px; align-items: center; }
+  @media (max-width: 560px) { .result { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+  .gauge { position: relative; width: 180px; height: 180px; margin: 0; --band: var(--band-green); }
+  .gauge.red { --band: var(--band-red); } .gauge.orange { --band: var(--band-orange); }
+  .gauge svg { width: 100%; height: 100%; }
+  .gauge circle { fill: none; stroke-width: 16; stroke-linecap: round; }
+  .gauge .track { stroke: var(--fill); }
+  .gauge .value { stroke: rgb(var(--band)); transition: stroke-dasharray 1s var(--ease); }
+  .gauge .center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font: 600 46px/1 -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: rgb(var(--band)); }
+  .gauge .center small { font-size: 22px; margin-left: 2px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+  .chip.red { background: rgba(var(--band-red), .14); color: var(--band-red-text); }
+  .chip.orange { background: rgba(var(--band-orange), .16); color: var(--band-orange-text); }
+  .chip.green { background: rgba(var(--band-green), .14); color: var(--band-green-text); }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .words { color: var(--text-2); font-size: 13px; margin-top: 10px; }
+  .reading { font-size: 16px; line-height: 1.75; white-space: pre-wrap; margin: 0; }
+  .reading mark { background: rgba(var(--band-orange), .28); color: inherit; border-radius: 3px; padding: 1px 0; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  @media (max-width: 560px) { main { padding: 20px 16px 48px; } }
+  .foot { margin: 28px 2px 8px; font-size: 12.5px; line-height: 1.55; color: var(--text-3); }
+  .foot a { color: var(--accent-text); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><img src="icon.svg" alt="">Sable</div>
+    <div class="load" id="load" role="status"><span class="track"><i id="loadbar"></i></span><span id="loadtext">Loading…</span></div>
+  </header>
+
+  <form id="form" class="card">
+    <textarea id="text" aria-label="Text to check" placeholder="Paste text here"></textarea>
+    <div class="bar">
+      <div class="seg" role="radiogroup" aria-label="Document type">
+        <input type="radio" id="t-essay" name="doc_type" value="essay" checked><label for="t-essay">Essay</label>
+        <input type="radio" id="t-abstract" name="doc_type" value="abstract"><label for="t-abstract">Abstract</label>
+        <input type="radio" id="t-other" name="doc_type" value="other"><label for="t-other">Other</label>
+      </div>
+      <label class="drop"><input id="file" type="file" accept=".txt">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 20h14"/></svg>
+        <span id="fname">Upload .txt</span></label>
+      <span class="grow"></span>
+      <button class="btn" id="go" type="submit"><span class="spinner"></span><span id="golabel">Check</span></button>
+    </div>
+  </form>
+
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <section class="card" id="result" hidden aria-live="polite">
+    <div class="result">
+      <figure class="gauge" id="gauge">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="track" id="track" cx="100" cy="100" r="80" transform="rotate(135 100 100)"/>
+          <circle class="value" id="arc" cx="100" cy="100" r="80" transform="rotate(135 100 100)"/>
+        </svg>
+        <figcaption class="center"><span id="pct">0</span><small>%</small></figcaption>
+      </figure>
+      <div>
+        <span class="chip" id="chip"><i></i><span id="band"></span></span>
+        <div class="words" id="words"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="passages" hidden>
+    <h2>Most AI-like passages</h2>
+    <p class="reading" id="reading"></p>
+  </section>
+
+  <footer class="foot">
+    Runs entirely in your browser: nothing you paste is sent anywhere. This demo uses <b>Magnum Tiny</b>: Sable's
+    <a href="https://github.com/Kemori82/sable">Magnum</a> detector with its weights cut to -1, 0 and +1, about 4 times smaller
+    (<a href="/magnum-tiny">how it was made</a>). The model comes from <a href="https://k3mori.com/">k3mori.com</a>, where Suite Lite is too. The first visit downloads it (about 280 MB); later
+    visits use the browser's copy. Orange from 35% AI-like (or above 90% of human writing), red from 70%. A score is
+    evidence, not proof: use it as a reason to look closer, never as the only reason to accuse someone.
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
