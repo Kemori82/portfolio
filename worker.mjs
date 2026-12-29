@@ -2097,7 +2097,7 @@ async function page(slug,env,draft){
   const row=await db.prepare('SELECT json,revision,html FROM content LEFT JOIN drawn ON slug=? AND stamp=revision||? WHERE id=1').bind(slug,' '+BUILD).first();if(row.html)return row.html;
   site=upgrade(JSON.parse(row.json));stamp=row.revision+' '+BUILD;}
  const page=site.pages.find(p=>p.slug===slug);if(!page)return null;
- if(draft&&isPaper(page)){const html=paperHTML(site,page,draft&&'/preview/'+draft);if(stamp)await db.batch([db.prepare('DELETE FROM drawn WHERE stamp<>?').bind(stamp),db.prepare('INSERT OR REPLACE INTO drawn(slug,stamp,html) VALUES(?,?,?)').bind(slug,stamp,html)]).catch(console.warn);return html;}
+ if(isPaper(page)){const html=paperHTML(site,page,draft&&'/preview/'+draft);if(stamp)await db.batch([db.prepare('DELETE FROM drawn WHERE stamp<>?').bind(stamp),db.prepare('INSERT OR REPLACE INTO drawn(slug,stamp,html) VALUES(?,?,?)').bind(slug,stamp,html)]).catch(console.warn);return html;}
  const title=page.tabTitle||site.site.tabTitle||site.name,description=page.description||site.site.description,icon=site.site.favicon;
  const content=JSON.stringify({site:visible(site,page,draft),page:page.id,...(draft&&{preview:'/preview/'+draft})}).replaceAll('<','\\u003c');
  return ASSETS['/index.html'].body.replace('<title>Site</title>',()=>`<title>${escapeHTML(title)}</title>`)
